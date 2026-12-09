@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>QA Standards Demo — Task Board</title>
+  <style>
+    body { font-family: Arial, sans-serif; max-width: 720px; margin: 2rem auto; padding: 0 1rem; }
+    .row { display: flex; gap: 0.5rem; margin-bottom: 1rem; }
+    ul { list-style: none; padding: 0; }
+    li { display: flex; justify-content: space-between; align-items: center; padding: 0.5rem; border-bottom: 1px solid #ddd; }
+    .badge { font-size: 0.8rem; padding: 0.2rem 0.5rem; border-radius: 4px; background: #eef; }
+    .status { margin-top: 1rem; color: #0a5c2b; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Task &amp; Release Board</h1>
+    <p data-testid="env-banner">Environment: Ready for QA</p>
+  </header>
+
+  <main>
+    <form id="task-form" class="row">
+      <label for="task-input" class="visually-hidden">New Task Title</label>
+      <input id="task-input" name="taskTitle" type="text" placeholder="Enter task title..." required />
+      <button type="submit">Add Task</button>
+    </form>
+
+    <div class="row">
+      <label for="filter-input">Filter:</label>
+      <input id="filter-input" type="search" placeholder="Search tasks..." />
+    </div>
+
+    <ul id="task-list" aria-label="Tasks">
+      <li data-testid="task-item">
+        <span>Verify login flow</span>
+        <span class="badge">Smoke</span>
+      </li>
+      <li data-testid="task-item">
+        <span>Validate checkout totals</span>
+        <span class="badge">Regression</span>
+      </li>
+    </ul>
+
+    <div id="status-message" class="status" role="status" aria-live="polite"></div>
+  </main>
+
+  <script>
+    const form = document.getElementById('task-form');
+    const input = document.getElementById('task-input');
+    const filter = document.getElementById('filter-input');
+    const list = document.getElementById('task-list');
+    const status = document.getElementById('status-message');
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const title = input.value.trim();
+      if (!title) return;
+
+      const li = document.createElement('li');
+      li.setAttribute('data-testid', 'task-item');
+      li.innerHTML = `<span>${title}</span><span class="badge">Custom</span>`;
+      list.appendChild(li);
+
+      status.textContent = `Added "${title}"`;
+      input.value = '';
+    });
+
+    filter.addEventListener('input', () => {
+      const q = filter.value.toLowerCase();
+      for (const item of list.querySelectorAll('li')) {
+        const text = item.textContent.toLowerCase();
+        item.style.display = text.includes(q) ? 'flex' : 'none';
+      }
+    });
+  </script>
+</body>
+</html>
